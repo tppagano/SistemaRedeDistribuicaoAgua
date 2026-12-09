@@ -25,7 +25,7 @@ Cada integrante assume uma parte abaixo. As interfaces e assinaturas de métodos
 ---
 
 ### Parte 1: Modelagem, Dados Simulados e Leitura
-**Responsável:** *(Definir integrante)*  
+**Responsável:** *Arthur da Costa*  
 **Arquivos:** `data/*.csv`, `src/model/*.java`, `src/io/LeitorCSV.java`
 
 #### O que você tem na mão:
