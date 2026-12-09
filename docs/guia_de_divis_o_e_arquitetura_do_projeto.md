@@ -103,7 +103,7 @@ Pacote `src/graph/` completo com Lista de Adjacência, BFS, Dijkstra e propagaç
 ---
 
 ### Parte 4: Análise dos Trechos e Ranking de Inspeção
-**Responsável:** *(Definir integrante)*  
+**Responsável:** *(Walisson)*  
 **Arquivos:** `src/service/AnalisadorTrechos.java`
 
 #### O que você tem na mão:
