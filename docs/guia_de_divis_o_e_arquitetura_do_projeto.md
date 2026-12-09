@@ -52,7 +52,7 @@ Pasta `data/` preenchida + pacote `model/` + `LeitorCSV.java` compilando e carre
 ---
 
 ### Parte 2: Detecção de Anomalias nos Sensores
-**Responsável:** *(Definir integrante)*  
+**Responsável:** *(João Vitor)*  
 **Arquivos:** `src/service/AnalisadorSensores.java`
 
 #### O que você tem na mão:
