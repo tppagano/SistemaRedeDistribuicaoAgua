@@ -2,6 +2,7 @@
 
 **Projeto:** Sistema de Detecção e Localização de Vazamentos em Redes de Distribuição de Água (Cenário UFRB)  
 **Linguagem:** Java (Puro / Standard Edition, sem dependências externas)  
+**Arquitetura:** Arquitetura em Camadas (Layered Architecture) com Pipeline de Processamento de Dados
 **Estrutura do Repositório:**
 ```text
 Projeto-Estrutura-de-Dados-2026.2/
