@@ -1,0 +1,10 @@
+id_sensor;id_vertice;vazao_esperada_ls;pressao_esperada_mca
+S_P;P;18.0;42.0
+S_PAV1;PAV1;7.0;35.0
+S_PAV2;PAV2;6.0;32.0
+S_PAV3;PAV3;4.0;28.0
+S_ENG;ENG;5.0;30.0
+S_HOSP;HOSP;8.0;34.0
+S_JC;JC;10.0;29.0
+S_RU;RU;4.0;25.0
+S_REIT;REIT;3.0;24.0

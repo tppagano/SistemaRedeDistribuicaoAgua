@@ -1,0 +1,10 @@
+id;nome;tipo;pos_x;pos_y
+P;Ponto P;RESERVATORIO;60;300
+PAV1;Pavilhão 1;CONSUMO;190;140
+PAV2;Pavilhão 2;CONSUMO;320;100
+PAV3;Pavilhão 3;CONSUMO;450;100
+ENG;Pavilhão de Engenharia;CONSUMO;330;220
+HOSP;Hospital Veterinário;CONSUMO;230;440
+JC;Junção Central;JUNCAO;390;400
+RU;Restaurante Universitário (RU);CONSUMO;510;330
+REIT;Reitoria;CONSUMO;510;480

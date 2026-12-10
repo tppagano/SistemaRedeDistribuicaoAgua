@@ -1,0 +1,9 @@
+id;origem;destino;comprimento_m;material;historico_vazamentos
+T1;P;PAV1;180;PVC;0
+T2;PAV1;PAV2;140;PVC;1
+T3;P;HOSP;210;Ferro fundido;1
+T4;PAV2;PAV3;130;PVC;0
+T5;PAV2;ENG;95;PEAD;0
+T6;HOSP;JC;160;Ferro fundido;0
+T7;JC;RU;120;PVC;0
+T8;JC;REIT;110;PVC;0
