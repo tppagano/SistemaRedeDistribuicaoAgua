@@ -185,10 +185,10 @@ public class TesteAnalisadorTrechos {
         }
 
         if (ranking.isEmpty()
-                || !ranking.get(0).getAresta().getId().equals("T3")) {
+                || !ranking.get(0).getAresta().getId().equals("T7")) {
 
             throw new AssertionError(
-                    "O trecho T3 deveria ocupar a primeira posicao "
+                    "O trecho T7 deveria ocupar a primeira posicao "
                     + "com os dados simulados das 11:00."
             );
         }

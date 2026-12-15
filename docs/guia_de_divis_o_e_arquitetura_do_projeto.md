@@ -112,15 +112,16 @@ Pacote `src/graph/` completo com Lista de Adjacência, BFS, Dijkstra e propagaç
 
 #### O que você precisa fazer exatamente:
 1. **Calcular o Índice de Risco de cada tubulação (`Aresta`):**
-   * Para cada aresta $u \rightarrow v$, obter o score do sensor na origem ($S_u$), o score no destino ($S_v$), o valor propagado ($P_v$) e o número de vazamentos anteriores ($H_{uv}$).
+   * Para cada aresta $u \rightarrow v$, obter o score direto no destino ($S_v$), o valor propagado recebido pelo destino ($P_v$) e o número de vazamentos anteriores ($H_{uv}$).
    * Aplicar uma fórmula ponderada (escala `0.0` a `10.0`), por exemplo:
-     $$\text{Risco}(u, v) = 0.4 \cdot \max(S_u, S_v) + 0.3 \cdot P_v + 0.3 \cdot \min(H_{uv} \times 2.5, 10.0)$$
+     $$\text{Risco}(u, v) = 0.4 \cdot S_v + 0.3 \cdot P_v + 0.3 \cdot \min(H_{uv} \times 2.5, 10.0)$$
+   * O score direto do destino e o score propagado recebido pelo destino priorizam a tubulação que chega ao ponto anômalo.
 2. **Classificar e Ordenar usando `PriorityQueue`:**
    * Inserir todos os objetos `ResultadoTrecho` em uma `PriorityQueue<ResultadoTrecho>` configurada com `Comparator` decrescente pelo `indiceRisco`.
    * Definir o `nivelAlerta`: `CRITICO` ($\ge 7.0$), `ATENCAO` ($\ge 4.0$ e $< 7.0$), `NORMAL` ($< 4.0$).
 3. **Gerar Justificativa Textual Automática:**
    * Montar uma frase explicativa clara para cada trecho. Exemplo:
-     > *"Trecho T3 (P -> Hospital Veterinário) | Risco: 8.6 [CRÍTICO] — Anomalia detectada nos sensores das extremidades, propagação confirmada a jusante e histórico de 3 vazamentos anteriores."*
+     > *"Trecho T7 (Junção Central -> Hospital Veterinário) | Risco: 4.8 [ATENÇÃO] — Anomalia detectada no sensor do destino e histórico de 1 vazamento anterior."*
 
 #### Entregável:
 Classe `AnalisadorTrechos.java` devolvendo o ranking ordenado dos trechos prioritários para inspeção técnica.

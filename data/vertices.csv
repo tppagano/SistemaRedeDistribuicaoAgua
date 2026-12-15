@@ -1,10 +1,10 @@
 id;nome;tipo;pos_x;pos_y
-P;Ponto P;RESERVATORIO;60;300
-PAV1;Pavilhão 1;CONSUMO;190;140
-PAV2;Pavilhão 2;CONSUMO;320;100
-PAV3;Pavilhão 3;CONSUMO;450;100
-ENG;Pavilhão de Engenharia;CONSUMO;330;220
-HOSP;Hospital Veterinário;CONSUMO;230;440
-JC;Junção Central;JUNCAO;390;400
-RU;Restaurante Universitário (RU);CONSUMO;510;330
-REIT;Reitoria;CONSUMO;510;480
+P;Ponto P;RESERVATORIO;50;300
+PAV1;Pavilhão 1;CONSUMO;500;170
+PAV2;Pavilhão 2;CONSUMO;270;180
+PAV3;Pavilhão 3;CONSUMO;500;420
+ENG;Pavilhão de Engenharia;CONSUMO;160;180
+HOSP;Hospital Veterinário;CONSUMO;500;520
+JC;Junção Central;JUNCAO;380;300
+RU;Restaurante Universitário (RU);CONSUMO;590;550
+REIT;Reitoria;CONSUMO;590;420

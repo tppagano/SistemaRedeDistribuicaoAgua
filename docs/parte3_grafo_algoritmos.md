@@ -45,6 +45,10 @@ A rede e representada como um **grafo direcionado e ponderado**.
 
 O cadastro rejeita IDs duplicados, vertices inexistentes nas extremidades de uma aresta e comprimentos negativos ou nao finitos. Pesos nao negativos sao uma condicao necessaria para utilizar Dijkstra.
 
+### Topologia atual do cenário UFRB
+
+Os CSVs representam dois ramos direcionados: `P -> ENG -> PAV2 -> JC`, com a Junção Central dividindo o fluxo para `PAV1` e `PAV3`, e `PAV3 -> REIT`; o outro ramo segue `JC -> HOSP -> RU`. O trecho de entrada do Hospital Veterinário é `T7 (JC -> HOSP)`, onde está associado o vazamento simulado.
+
 ### Exemplo de montagem
 
 ```java
@@ -127,19 +131,18 @@ O resultado contem todos os vertices, inclusive os que receberam `0.0`.
 
 ### Exemplo com o cenario simulado das 11:00
 
-A Parte 2 identifica scores diretos aproximados de `5,2381` em P e `10,0` em HOSP. A propagacao resulta em:
+A Parte 2 identifica scores diretos aproximados de `5,2381` em P e `10,0` em HOSP. Com a topologia atual, a propagacao resulta em:
 
 | Vertice | Score propagado | Origem da contribuicao |
 |---|---:|---|
-| PAV1 | 2,6190 | 50% de P |
-| HOSP | 2,6190 | 50% de P |
-| PAV2 | 1,3095 | 25% de P, via PAV1 |
-| JC | 5,0000 | 50% de HOSP |
-| RU | 2,5000 | 25% de HOSP |
-| REIT | 2,5000 | 25% de HOSP |
-| P, PAV3, ENG | 0,0000 | Nenhuma contribuicao recebida |
+| ENG | 2,6190 | 50% de P |
+| PAV2 | 1,3095 | 25% de P, via ENG |
+| RU | 5,0000 | 50% de HOSP |
+| P, JC, PAV1, PAV3, HOSP, REIT | 0,0000 | Nenhuma contribuicao recebida |
 
-P nao propaga sua contribuicao para alem de HOSP, pois HOSP ja possui uma anomalia direta propria. HOSP propaga seu proprio score para JC, RU e REIT. Essa separacao impede que a mesma cadeia seja contabilizada duas vezes na analise dos trechos e preserva o cenario de validacao que espera T3 ligeiramente acima de T6.
+P propaga pela cadeia de Engenharia ao Pavilhao 2. HOSP propaga seu proprio score ao RU. A BFS iniciada em HOSP alcanca `HOSP` e `RU`; Dijkstra encontra, por exemplo, `P -> ENG -> PAV2 -> JC -> PAV3 -> REIT`.
+
+Na Parte 4, o risco de uma aresta usa o score direto e o score propagado no vertice de destino, alem do historico do trecho. Essa orientacao atribui a anomalia observada em HOSP ao trecho que chega a ele (`T7`), em vez de transferir o score direto do sensor de HOSP ao trecho de saida (`T8`).
 
 ## 5. Testes
 

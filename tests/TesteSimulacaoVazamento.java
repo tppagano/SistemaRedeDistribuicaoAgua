@@ -53,16 +53,18 @@ public class TesteSimulacaoVazamento {
                 "O ranking do horario de falha nao pode estar vazio.");
 
         ResultadoTrecho primeiro = resultado.getRanking().get(0);
-        exigir("T3".equals(primeiro.getAresta().getId()),
-                "O trecho T3 deveria ocupar o primeiro lugar as 11:00, mas foi encontrado: "
+        exigir("T7".equals(primeiro.getAresta().getId()),
+                "O trecho T7 deveria ocupar o primeiro lugar as 11:00, mas foi encontrado: "
                 + primeiro.getAresta().getId() + ".");
         exigir("HOSP".equals(resultado.getVerticeAnomalia()),
                 "O sensor do Hospital Veterinario deveria ser a anomalia principal.");
         exigir(resultado.getRegiaoAfetada().containsAll(
-                        Arrays.asList("HOSP", "JC", "RU", "REIT")),
-                "A BFS iniciada em HOSP deveria alcancar HOSP, JC, RU e REIT.");
-        exigir(resultado.getRotaInspecao().equals(Arrays.asList("P", "HOSP")),
-                "A rota de inspecao esperada entre P e HOSP deveria ser [P, HOSP].");
+                        Arrays.asList("HOSP", "RU"))
+                        && resultado.getRegiaoAfetada().size() == 2,
+                "A BFS iniciada em HOSP deveria alcancar HOSP e RU.");
+        exigir(resultado.getRotaInspecao().equals(
+                        Arrays.asList("P", "ENG", "PAV2", "JC", "HOSP")),
+                "A rota de inspecao entre P e HOSP deveria seguir a nova topologia.");
 
         System.out.printf("[OK] 11:00: %s em 1o lugar (risco %.4f/10).%n",
                 primeiro.getAresta().getId(), primeiro.getIndiceRisco());

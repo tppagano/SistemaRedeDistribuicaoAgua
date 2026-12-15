@@ -56,40 +56,44 @@ public class TesteIntegracaoParte3 {
         conferir(scoresDiretos, "P", 10.0 * (9.0 / 18.0 + 1.0 / 42.0));
         conferir(scoresDiretos, "HOSP", 10.0);
         conferir(scoresPropagados, "P", 0.0);
-        conferir(scoresPropagados, "PAV1", 10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.50);
-        conferir(scoresPropagados, "HOSP", 10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.50);
+        conferir(scoresPropagados, "ENG",
+                10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.50);
         conferir(scoresPropagados, "PAV2",
                 10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.25);
-        conferir(scoresPropagados, "JC", 5.0);
-        conferir(scoresPropagados, "RU", 2.5);
-        conferir(scoresPropagados, "REIT", 2.5);
+        conferir(scoresPropagados, "JC", 0.0);
+        conferir(scoresPropagados, "HOSP", 0.0);
+        conferir(scoresPropagados, "RU", 5.0);
+        conferir(scoresPropagados, "PAV1", 0.0);
+        conferir(scoresPropagados, "PAV3", 0.0);
+        conferir(scoresPropagados, "REIT", 0.0);
 
         AlgoritmosGrafo algoritmos = new AlgoritmosGrafo();
 
         Set<String> regiaoHosp = algoritmos.buscarRegiaoAfetadaBFS(grafo, "HOSP");
         Set<String> regiaoEsperada = new LinkedHashSet<String>(
-                Arrays.asList("HOSP", "JC", "RU", "REIT"));
+                Arrays.asList("HOSP", "RU"));
         exigir(regiaoHosp.equals(regiaoEsperada),
-                "BFS de HOSP deveria alcançar HOSP, JC, RU e REIT.");
+                "BFS de HOSP deveria alcancar HOSP e RU.");
 
         List<String> rotaReitoria =
                 algoritmos.calcularMenorCaminhoDijkstra(grafo, "P", "REIT");
-        List<String> rotaEsperada = Arrays.asList("P", "HOSP", "JC", "REIT");
+        List<String> rotaEsperada =
+                Arrays.asList("P", "ENG", "PAV2", "JC", "PAV3", "REIT");
         exigir(rotaReitoria.equals(rotaEsperada),
                 "A rota mais curta de P ate REIT esta incorreta: " + rotaReitoria);
 
         double comprimentoRota = somarComprimento(grafo, rotaReitoria);
-        exigir(Math.abs(comprimentoRota - 480.0) < 0.000001,
-                "A rota P -> REIT deveria ter 480 metros.");
+        exigir(Math.abs(comprimentoRota - 685.0) < 0.000001,
+                "A rota P -> REIT deveria ter 685 metros.");
 
-        // Confere que a semantica de propagacao preserva o ranking esperado
-        // pela formula documentada na Parte 4: T3 fica ligeiramente acima de T6.
-        double riscoT3 = 0.4 * Math.max(scoresDiretos.get("P"), scoresDiretos.get("HOSP"))
+        // A anomalia no destino HOSP deve priorizar o trecho de entrada T7,
+        // sem atribuir seu score direto ao trecho seguinte T8.
+        double riscoT7 = 0.4 * scoresDiretos.get("HOSP")
                 + 0.3 * scoresPropagados.get("HOSP") + 0.3 * 2.5;
-        double riscoT6 = 0.4 * Math.max(scoresDiretos.get("HOSP"), scoresDiretos.get("JC"))
-                + 0.3 * scoresPropagados.get("JC");
-        exigir(riscoT3 > riscoT6,
-                "Com os dados simulados, T3 deve superar T6 no indice de risco.");
+        double riscoT8 = 0.4 * scoresDiretos.get("RU")
+                + 0.3 * scoresPropagados.get("RU");
+        exigir(riscoT7 > riscoT8,
+                "A anomalia em HOSP deve priorizar T7 sobre o trecho seguinte T8.");
 
         System.out.println("TesteIntegracaoParte3 aprovado!");
         System.out.println("Vertices: " + grafo.getQuantidadeVertices());
@@ -98,7 +102,7 @@ public class TesteIntegracaoParte3 {
         System.out.println("Regiao a jusante de HOSP: " + regiaoHosp);
         System.out.println("Menor caminho P -> REIT: " + rotaReitoria
                 + " (" + comprimentoRota + " m)");
-        System.out.printf("Risco ilustrativo T3: %.4f | T6: %.4f%n", riscoT3, riscoT6);
+        System.out.printf("Risco ilustrativo T7: %.4f | T8: %.4f%n", riscoT7, riscoT8);
     }
 
     private static double somarComprimento(GrafoRedeAgua grafo, List<String> caminho) {

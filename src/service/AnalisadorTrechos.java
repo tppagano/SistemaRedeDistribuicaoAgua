@@ -50,11 +50,7 @@ public class AnalisadorTrechos {
 
             validarAresta(aresta, vertices);
 
-            String origem = aresta.getOrigem();
             String destino = aresta.getDestino();
-
-            double scoreOrigem =
-                    scoresDiretos.getOrDefault(origem, 0.0);
 
             double scoreDestino =
                     scoresDiretos.getOrDefault(destino, 0.0);
@@ -68,7 +64,6 @@ public class AnalisadorTrechos {
                     Math.min(historico * 2.5, SCORE_MAXIMO);
 
             double indiceRisco = calcularIndiceRisco(
-                    scoreOrigem,
                     scoreDestino,
                     scorePropagado,
                     scoreHistorico
@@ -81,7 +76,6 @@ public class AnalisadorTrechos {
                     aresta,
                     indiceRisco,
                     nivelAlerta,
-                    scoreOrigem,
                     scoreDestino,
                     scorePropagado,
                     scoreHistorico,
@@ -109,13 +103,13 @@ public class AnalisadorTrechos {
     }
 
     private double calcularIndiceRisco(
-            double scoreOrigem,
             double scoreDestino,
             double scorePropagado,
             double scoreHistorico) {
 
+        // A anomalia no destino deve priorizar o trecho que chega a esse ponto.
         return PESO_SENSORES
-                * Math.max(scoreOrigem, scoreDestino)
+                * scoreDestino
                 + PESO_PROPAGACAO * scorePropagado
                 + PESO_HISTORICO * scoreHistorico;
     }
@@ -202,7 +196,6 @@ public class AnalisadorTrechos {
             Aresta aresta,
             double indiceRisco,
             String nivelAlerta,
-            double scoreOrigem,
             double scoreDestino,
             double scorePropagado,
             double scoreHistorico,
@@ -220,11 +213,10 @@ public class AnalisadorTrechos {
         String nomeDestino =
                 nomeOuId(verticeDestino, aresta.getDestino());
 
-        double contribuicaoSensores =
-                PESO_SENSORES
-                * Math.max(scoreOrigem, scoreDestino);
+        double contribuicaoSensorDestino =
+                PESO_SENSORES * scoreDestino;
 
-        double contribuicaoPropagacao =
+        double contribuicaoPropagacaoDestino =
                 PESO_PROPAGACAO * scorePropagado;
 
         double contribuicaoHistorico =
@@ -246,15 +238,15 @@ public class AnalisadorTrechos {
                 .append(nivelAlerta)
                 .append("] - ");
 
-        texto.append("Sensores: ")
+        texto.append("sensor no destino: ")
                 .append(String.format(
                         Locale.forLanguageTag("pt-BR"),
-                        "%.2f", contribuicaoSensores));
+                        "%.2f", contribuicaoSensorDestino));
 
-        texto.append("; propagacao: ")
+        texto.append("; propagacao no destino: ")
                 .append(String.format(
                         Locale.forLanguageTag("pt-BR"),
-                        "%.2f", contribuicaoPropagacao));
+                        "%.2f", contribuicaoPropagacaoDestino));
 
         texto.append("; historico: ")
                 .append(String.format(
