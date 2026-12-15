@@ -1,0 +1,44 @@
+name: Testes Java
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  compilar-e-testar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Compilar codigo e testes
+        run: |
+          mkdir -p out
+          javac -encoding UTF-8 -d out $(find src tests -name '*.java')
+
+      - name: Executar testes automatizados
+        run: |
+          for teste in \
+            TesteLeituraParte1 \
+            TesteAnalisadorSensores \
+            TesteIntegracaoSensores \
+            TesteGrafoRedeAgua \
+            TesteAlgoritmosGrafo \
+            TestePropagadorSinais \
+            TesteIntegracaoParte3 \
+            TesteAnalisadorTrechos \
+            TesteGeralSistema \
+            TesteSimulacaoVazamento
+          do
+            echo "===== $teste ====="
+            java -cp out "$teste"
+          done
+
+      - name: Testar execucao do programa sem interface grafica
+        run: java -Djava.awt.headless=true -cp out ui.Main --timestamp 11:00 --data data
