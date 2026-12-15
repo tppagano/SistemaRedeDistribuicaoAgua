@@ -56,9 +56,9 @@ public class TesteIntegracaoParte3 {
         conferir(scoresDiretos, "P", 10.0 * (9.0 / 18.0 + 1.0 / 42.0));
         conferir(scoresDiretos, "HOSP", 10.0);
         conferir(scoresPropagados, "P", 0.0);
-        conferir(scoresPropagados, "ENG",
-                10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.50);
         conferir(scoresPropagados, "PAV2",
+                10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.50);
+        conferir(scoresPropagados, "ENG",
                 10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.25);
         conferir(scoresPropagados, "JC", 0.0);
         conferir(scoresPropagados, "HOSP", 0.0);
@@ -78,13 +78,13 @@ public class TesteIntegracaoParte3 {
         List<String> rotaReitoria =
                 algoritmos.calcularMenorCaminhoDijkstra(grafo, "P", "REIT");
         List<String> rotaEsperada =
-                Arrays.asList("P", "ENG", "PAV2", "JC", "PAV3", "REIT");
+                Arrays.asList("P", "PAV2", "ENG", "JC", "REIT");
         exigir(rotaReitoria.equals(rotaEsperada),
                 "A rota mais curta de P ate REIT esta incorreta: " + rotaReitoria);
 
         double comprimentoRota = somarComprimento(grafo, rotaReitoria);
-        exigir(Math.abs(comprimentoRota - 685.0) < 0.000001,
-                "A rota P -> REIT deveria ter 685 metros.");
+        exigir(Math.abs(comprimentoRota - 610.0) < 0.000001,
+                "A rota P -> REIT deveria ter 610 metros.");
 
         // A anomalia no destino HOSP deve priorizar o trecho de entrada T7,
         // sem atribuir seu score direto ao trecho seguinte T8.

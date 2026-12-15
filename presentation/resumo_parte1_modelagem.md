@@ -15,7 +15,7 @@
 
 ## Cenário simulado
 
-- A topologia contém o Ponto P, os Pavilhões 1, 2 e 3, o Pavilhão de Engenharia, o Hospital Veterinário, o RU, a Reitoria e a Junção Central. O ramo principal segue **P -> ENG -> PAV2 -> JC**, que se divide em **JC -> PAV1** e **JC -> PAV3 -> REIT**. O outro ramo é **JC -> HOSP -> RU**.
+- A topologia contém o Ponto P, os Pavilhões 1, 2 e 3, o Pavilhão de Engenharia, o Hospital Veterinário, o RU, a Reitoria e a Junção Central. O ramo principal segue **P -> PAV2 -> ENG -> JC**, que se ramifica em **JC -> REIT**, **JC -> PAV1 -> PAV3** e **JC -> HOSP -> RU**.
 - As leituras das **10:00, 10:20 e 10:40** representam operação normal, com pequenas variações em torno dos valores esperados de cada sensor.
 - Às **11:00**, a vazão medida no sensor do Ponto P aumenta de aproximadamente **18 L/s para 27 L/s**, um indício a montante. No sensor do Hospital Veterinário, a pressão cai de aproximadamente **34 mca para 17 mca** e a vazão cai de **8 L/s para 4 L/s**. A anomalia está associada ao trecho **T7 (JC -> HOSP)**, que chega ao ponto onde a queda foi medida; os dados são indicativos, não uma simulação hidráulica real.
 - Os dados são determinísticos e simulados para demonstração; não representam medições reais da rede da UFRB.

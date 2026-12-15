@@ -10,6 +10,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Point2D;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -25,9 +26,13 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
+import javax.swing.ListSelectionModel;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 
 import graph.GrafoRedeAgua;
 import model.Aresta;
@@ -44,6 +49,7 @@ public class PainelMapaRede extends JPanel {
     private static final Color COR_CRITICO = new Color(203, 54, 54);
     private static final Color COR_SEM_DADOS = new Color(145, 153, 163);
     private static final Color COR_TEXTO = new Color(35, 45, 58);
+    private static final Color COR_PAINEL = Color.WHITE;
 
     private final GrafoRedeAgua grafo;
     private final List<ResultadoTrecho> ranking;
@@ -53,6 +59,8 @@ public class PainelMapaRede extends JPanel {
     private final String verticeAnomalia;
     private final Map<String, Double> scoresDiretos;
     private final Map<String, ResultadoTrecho> resultadosPorAresta;
+    private JTable tabelaRanking;
+    private JTextArea detalhesTrecho;
 
     public PainelMapaRede(
             GrafoRedeAgua grafo,
@@ -92,20 +100,18 @@ public class PainelMapaRede extends JPanel {
         add(criarCabecalho(), BorderLayout.NORTH);
 
         MapaCanvas mapa = new MapaCanvas();
-        mapa.setPreferredSize(new Dimension(850, 650));
+        mapa.setPreferredSize(new Dimension(820, 650));
         JScrollPane mapaComRolagem = new JScrollPane(mapa);
         mapaComRolagem.setBorder(BorderFactory.createLineBorder(new Color(215, 221, 229)));
         mapaComRolagem.getViewport().setBackground(Color.WHITE);
 
-        JScrollPane painelInformacoes = new JScrollPane(criarPainelInformacoes());
-        painelInformacoes.setPreferredSize(new Dimension(455, 650));
-        painelInformacoes.setBorder(BorderFactory.createLineBorder(
-                new Color(215, 221, 229)));
+        JPanel painelInformacoes = criarPainelInformacoes();
+        painelInformacoes.setPreferredSize(new Dimension(405, 650));
 
         JSplitPane divisao = new JSplitPane(
                 JSplitPane.HORIZONTAL_SPLIT, mapaComRolagem, painelInformacoes);
-        divisao.setResizeWeight(0.66);
-        divisao.setDividerLocation(0.66);
+        divisao.setResizeWeight(0.70);
+        divisao.setDividerLocation(0.70);
         divisao.setBorder(null);
         add(divisao, BorderLayout.CENTER);
     }
@@ -114,7 +120,7 @@ public class PainelMapaRede extends JPanel {
         JPanel cabecalho = new JPanel(new BorderLayout(8, 4));
         cabecalho.setOpaque(false);
 
-        JLabel titulo = new JLabel("Mapa da rede de distribuicao de agua");
+        JLabel titulo = new JLabel("Monitoramento da rede de água");
         titulo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 21));
         titulo.setForeground(COR_TEXTO);
 
@@ -138,8 +144,8 @@ public class PainelMapaRede extends JPanel {
         textos.add(Box.createVerticalStrut(4));
         textos.add(subtitulo);
 
-        JLabel contagem = new JLabel(grafo.getQuantidadeVertices() + " vertices  |  "
-                + grafo.getQuantidadeArestas() + " tubulacoes");
+        JLabel contagem = new JLabel(grafo.getQuantidadeVertices() + " pontos  |  "
+                + grafo.getQuantidadeArestas() + " trechos");
         contagem.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
         contagem.setForeground(new Color(85, 96, 110));
         contagem.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -151,58 +157,154 @@ public class PainelMapaRede extends JPanel {
     }
 
     private JPanel criarPainelInformacoes() {
-        JPanel informacoes = new JPanel();
-        informacoes.setBackground(Color.WHITE);
-        informacoes.setBorder(new EmptyBorder(14, 14, 14, 14));
-        informacoes.setLayout(new BoxLayout(informacoes, BoxLayout.Y_AXIS));
+        JPanel informacoes = new JPanel(new BorderLayout(0, 12));
+        informacoes.setBackground(new Color(242, 245, 249));
+        informacoes.setBorder(new EmptyBorder(0, 12, 0, 0));
 
-        adicionarSecao(informacoes, "LEGENDA DO MAPA", criarLegenda());
-        adicionarSecao(informacoes, "REGIAO AFETADA (BFS)", criarTextoRegiao());
-        adicionarSecao(informacoes, "ROTA DE INSPECAO (DIJKSTRA)", criarTextoRota());
-        adicionarSecao(informacoes, "RANKING DE INSPECAO", criarTextoRanking());
+        JPanel resumo = new JPanel();
+        resumo.setBackground(COR_PAINEL);
+        resumo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(215, 221, 229)),
+                new EmptyBorder(12, 14, 12, 14)));
+        resumo.setLayout(new BoxLayout(resumo, BoxLayout.Y_AXIS));
+        adicionarResumo(resumo, "REGIÃO AFETADA", criarTextoRegiao());
+        resumo.add(Box.createVerticalStrut(12));
+        adicionarResumo(resumo, "ROTA DE INSPEÇÃO", criarTextoRota());
+        resumo.add(Box.createVerticalStrut(12));
+        adicionarResumo(resumo, "LEGENDA", criarLegenda());
+        informacoes.add(resumo, BorderLayout.NORTH);
 
+        JPanel ranking = criarPainelRanking();
+        informacoes.add(ranking, BorderLayout.CENTER);
         return informacoes;
     }
 
-    private void adicionarSecao(JPanel destino, String titulo, String conteudo) {
+    private void adicionarResumo(JPanel destino, String titulo, String conteudo) {
         JLabel rotulo = new JLabel(titulo);
-        rotulo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-        rotulo.setForeground(new Color(54, 67, 83));
-        rotulo.setAlignmentX(LEFT_ALIGNMENT);
+        rotulo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+        rotulo.setForeground(new Color(85, 96, 110));
 
-        int quantidadeLinhas = 0;
-        for (String linha : conteudo.split("\\n", -1)) {
-            quantidadeLinhas += Math.max(1, (linha.length() + 41) / 42);
-        }
-
-        JTextArea texto = new JTextArea(conteudo);
-        texto.setEditable(false);
-        texto.setLineWrap(true);
-        texto.setWrapStyleWord(true);
-        texto.setFocusable(false);
-        texto.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        texto.setColumns(42);
-        texto.setRows(Math.max(2, quantidadeLinhas));
+        JLabel texto = new JLabel("<html><body style='width:390px'>"
+                + conteudo.replace("\n", "<br>") + "</body></html>");
+        texto.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         texto.setForeground(COR_TEXTO);
-        texto.setBackground(new Color(247, 249, 252));
-        texto.setBorder(new EmptyBorder(9, 9, 9, 9));
         texto.setAlignmentX(LEFT_ALIGNMENT);
-        texto.setMaximumSize(new Dimension(Integer.MAX_VALUE,
-                texto.getPreferredSize().height));
-        texto.setMinimumSize(new Dimension(100, 35));
 
         destino.add(rotulo);
-        destino.add(Box.createVerticalStrut(6));
+        destino.add(Box.createVerticalStrut(4));
         destino.add(texto);
-        destino.add(Box.createVerticalStrut(14));
+    }
+
+    private JPanel criarPainelRanking() {
+        JPanel painel = new JPanel(new BorderLayout(0, 8));
+        painel.setBackground(COR_PAINEL);
+        painel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(215, 221, 229)),
+                new EmptyBorder(12, 12, 12, 12)));
+
+        JLabel titulo = new JLabel("PRIORIDADE DE INSPEÇÃO");
+        titulo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
+        titulo.setForeground(new Color(54, 67, 83));
+        painel.add(titulo, BorderLayout.NORTH);
+
+        DefaultTableModel modelo = new DefaultTableModel(
+                new Object[] { "#", "Trecho", "Risco", "Alerta" }, 0) {
+            @Override
+            public boolean isCellEditable(int linha, int coluna) {
+                return false;
+            }
+        };
+        for (int indice = 0; indice < ranking.size(); indice++) {
+            ResultadoTrecho resultado = ranking.get(indice);
+            modelo.addRow(new Object[] {
+                    indice + 1,
+                    resultado.getAresta().getId(),
+                    String.format(Locale.forLanguageTag("pt-BR"), "%.2f",
+                            resultado.getIndiceRisco()),
+                    resultado.getNivelAlerta()
+            });
+        }
+
+        tabelaRanking = new JTable(modelo);
+        tabelaRanking.setRowHeight(29);
+        tabelaRanking.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
+        tabelaRanking.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabelaRanking.setFillsViewportHeight(true);
+        tabelaRanking.setShowVerticalLines(false);
+        tabelaRanking.setGridColor(new Color(232, 236, 241));
+        tabelaRanking.getTableHeader().setFont(
+                new Font(Font.SANS_SERIF, Font.BOLD, 11));
+        tabelaRanking.getTableHeader().setBackground(new Color(247, 249, 252));
+        tabelaRanking.getTableHeader().setForeground(new Color(85, 96, 110));
+        tabelaRanking.getColumnModel().getColumn(0).setPreferredWidth(28);
+        tabelaRanking.getColumnModel().getColumn(1).setPreferredWidth(55);
+        tabelaRanking.getColumnModel().getColumn(2).setPreferredWidth(65);
+        tabelaRanking.getColumnModel().getColumn(3).setPreferredWidth(90);
+        tabelaRanking.getColumnModel().getColumn(3).setCellRenderer(
+                new RenderizadorAlerta());
+        tabelaRanking.setToolTipText("Selecione um trecho para ver os detalhes.");
+        tabelaRanking.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent evento) {
+                int linha = tabelaRanking.rowAtPoint(evento.getPoint());
+                if (linha >= 0 && linha < ranking.size()) {
+                    tabelaRanking.setToolTipText(
+                            ranking.get(linha).getJustificativa());
+                }
+            }
+        });
+        tabelaRanking.getSelectionModel().addListSelectionListener(evento -> {
+            if (!evento.getValueIsAdjusting()) {
+                atualizarDetalhesTrecho(tabelaRanking.getSelectedRow());
+            }
+        });
+
+        JScrollPane rolagemTabela = new JScrollPane(tabelaRanking);
+        rolagemTabela.setBorder(BorderFactory.createLineBorder(
+                new Color(232, 236, 241)));
+
+        detalhesTrecho = new JTextArea(3, 20);
+        detalhesTrecho.setEditable(false);
+        detalhesTrecho.setLineWrap(true);
+        detalhesTrecho.setWrapStyleWord(true);
+        detalhesTrecho.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
+        detalhesTrecho.setForeground(COR_TEXTO);
+        detalhesTrecho.setBackground(new Color(247, 249, 252));
+        detalhesTrecho.setBorder(new EmptyBorder(8, 9, 8, 9));
+        detalhesTrecho.setText("Selecione um trecho para ver a justificativa.");
+
+        JPanel conteudo = new JPanel(new BorderLayout(0, 8));
+        conteudo.setBackground(COR_PAINEL);
+        conteudo.add(rolagemTabela, BorderLayout.CENTER);
+        JScrollPane rolagemDetalhes = new JScrollPane(detalhesTrecho);
+        rolagemDetalhes.setPreferredSize(new Dimension(100, 100));
+        rolagemDetalhes.setBorder(BorderFactory.createLineBorder(
+                new Color(232, 236, 241)));
+        conteudo.add(rolagemDetalhes, BorderLayout.SOUTH);
+        painel.add(conteudo, BorderLayout.CENTER);
+
+        if (!ranking.isEmpty()) {
+            tabelaRanking.setRowSelectionInterval(0, 0);
+        }
+        return painel;
+    }
+
+    private void atualizarDetalhesTrecho(int linha) {
+        if (detalhesTrecho == null || linha < 0 || linha >= ranking.size()) {
+            return;
+        }
+        ResultadoTrecho resultado = ranking.get(linha);
+        Aresta aresta = resultado.getAresta();
+        detalhesTrecho.setText(nomeDoVertice(aresta.getOrigem())
+                + " → " + nomeDoVertice(aresta.getDestino()) + "\n"
+                + resultado.getJustificativa());
     }
 
     private String criarLegenda() {
-        return "Verde   = NORMAL\n"
-                + "Laranja = ATENCAO\n"
-                + "Vermelho = CRITICO\n"
-                + "Contorno vermelho = vertice da regiao BFS\n"
-                + "Setas = sentido das tubulacoes";
+        return "<font color='#269158'>● Normal</font> &nbsp; "
+                + "<font color='#e69722'>● Atenção</font> &nbsp; "
+                + "<font color='#cb3636'>● Crítico</font><br>"
+                + "<font color='#cb3636'>○</font> Região afetada &nbsp; → Fluxo";
     }
 
     private String criarTextoRegiao() {
@@ -211,12 +313,11 @@ public class PainelMapaRede extends JPanel {
                     + "Nao ha regiao a jusante para destacar.";
         }
 
-        StringBuilder texto = new StringBuilder();
-        texto.append("Origem da busca: ").append(nomeDoVertice(verticeAnomalia));
+        List<String> nomes = new ArrayList<String>();
         for (String id : regiaoAfetada) {
-            texto.append("\n• ").append(nomeDoVertice(id));
+            nomes.add(nomeDoVertice(id));
         }
-        return texto.toString();
+        return String.join(" → ", nomes);
     }
 
     private String criarTextoRota() {
@@ -232,7 +333,7 @@ public class PainelMapaRede extends JPanel {
         double distancia = 0.0;
         for (int indice = 0; indice < rotaInspecao.size(); indice++) {
             if (indice > 0) {
-                texto.append("\n      ↓\n");
+                texto.append(" → ");
                 String origem = rotaInspecao.get(indice - 1);
                 String destino = rotaInspecao.get(indice);
                 for (Aresta aresta : grafo.getAdjacentes(origem)) {
@@ -245,27 +346,7 @@ public class PainelMapaRede extends JPanel {
             texto.append(nomeDoVertice(rotaInspecao.get(indice)));
         }
         texto.append(String.format(Locale.forLanguageTag("pt-BR"),
-                "\n\nComprimento total: %.1f m", distancia));
-        return texto.toString();
-    }
-
-    private String criarTextoRanking() {
-        if (ranking.isEmpty()) {
-            return "Nenhum trecho foi analisado.";
-        }
-
-        StringBuilder texto = new StringBuilder();
-        for (int indice = 0; indice < ranking.size(); indice++) {
-            ResultadoTrecho resultado = ranking.get(indice);
-            Aresta aresta = resultado.getAresta();
-            texto.append(String.format(Locale.forLanguageTag("pt-BR"),
-                    "%d. %s  |  %.2f/10  |  %s%n",
-                    indice + 1, aresta.getId(), resultado.getIndiceRisco(),
-                    resultado.getNivelAlerta()));
-            texto.append("   ").append(nomeDoVertice(aresta.getOrigem()))
-                    .append(" → ").append(nomeDoVertice(aresta.getDestino())).append("\n");
-            texto.append("   ").append(resultado.getJustificativa()).append("\n\n");
-        }
+                "  ·  %.0f m", distancia));
         return texto.toString();
     }
 
@@ -290,10 +371,10 @@ public class PainelMapaRede extends JPanel {
 
     /** Area de desenho que converte as coordenadas do CSV para o espaco da tela. */
     private final class MapaCanvas extends JPanel {
-        private static final int MARGEM_ESQUERDA = 65;
-        private static final int MARGEM_DIREITA = 230;
-        private static final int MARGEM_VERTICAL = 58;
-        private static final int RAIO_VERTICE = 10;
+        private static final int MARGEM_ESQUERDA = 48;
+        private static final int MARGEM_DIREITA = 155;
+        private static final int MARGEM_VERTICAL = 48;
+        private static final int RAIO_VERTICE = 12;
 
         private MapaCanvas() {
             setBackground(Color.WHITE);
@@ -362,7 +443,7 @@ public class PainelMapaRede extends JPanel {
 
         private void desenharTubulacoes(
                 Graphics2D g, Map<String, Point2D.Double> pontos) {
-            g.setStroke(new BasicStroke(2.4f, BasicStroke.CAP_ROUND,
+            g.setStroke(new BasicStroke(3.0f, BasicStroke.CAP_ROUND,
                     BasicStroke.JOIN_ROUND));
 
             for (Aresta aresta : grafo.getTodasArestas()) {
@@ -445,6 +526,7 @@ public class PainelMapaRede extends JPanel {
                         ? vertice.getId() : vertice.getNome();
                 g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
                 FontMetrics metricas = g.getFontMetrics();
+                nome = nomeCurto(nome);
                 int larguraTexto = metricas.stringWidth(nome);
                 int textoX = x + RAIO_VERTICE + 7;
                 int textoY = y - 7;
@@ -467,6 +549,28 @@ public class PainelMapaRede extends JPanel {
             return new Color(202, 215, 229);
         }
 
+        private String nomeCurto(String nome) {
+            if ("Pavilhão 1".equals(nome)) {
+                return "Pav. 1";
+            }
+            if ("Pavilhão 2".equals(nome)) {
+                return "Pav. 2";
+            }
+            if ("Pavilhão 3".equals(nome)) {
+                return "Pav. 3";
+            }
+            if ("Pavilhão de Engenharia".equals(nome)) {
+                return "Engenharia";
+            }
+            if ("Restaurante Universitário (RU)".equals(nome)) {
+                return "RU";
+            }
+            if ("Hospital Veterinário".equals(nome)) {
+                return "Hospital Vet.";
+            }
+            return nome;
+        }
+
         private void desenharRodape(Graphics2D g) {
             g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
             g.setColor(new Color(105, 115, 128));
@@ -481,6 +585,23 @@ public class PainelMapaRede extends JPanel {
                             Math.max(14, getWidth() - 190), getHeight() - 14);
                 }
             }
+        }
+    }
+
+    private final class RenderizadorAlerta extends DefaultTableCellRenderer {
+        @Override
+        public java.awt.Component getTableCellRendererComponent(
+                JTable tabela, Object valor, boolean selecionado,
+                boolean foco, int linha, int coluna) {
+            JLabel rotulo = (JLabel) super.getTableCellRendererComponent(
+                    tabela, valor, selecionado, foco, linha, coluna);
+            rotulo.setHorizontalAlignment(SwingConstants.CENTER);
+            rotulo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 10));
+            if (!selecionado) {
+                rotulo.setForeground(corDoNivel(String.valueOf(valor)));
+                rotulo.setBackground(Color.WHITE);
+            }
+            return rotulo;
         }
     }
 }

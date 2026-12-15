@@ -1,7 +1,7 @@
 ## 1. Estrutura dos slides
 
 **Slide 1 — A rede e suas camadas**
-- Diagrama simples com os 9 vértices e os trechos direcionados: **P → ENG → PAV2 → JC**, ramificando para **PAV1** e **PAV3 → REIT**, além de **JC → HOSP → RU**.
+- Diagrama simples com os 9 vértices e os trechos direcionados: **P → PAV2 → ENG → JC**, ramificando para **REIT**, **PAV1 → PAV3** e **HOSP → RU**.
 - Texto curto: “9 vértices · 8 trechos · 9 sensores”.
 - Quatro rótulos: **Topologia**, **Sensores**, **Medições**, **Histórico de vazamentos**.
 
@@ -22,7 +22,7 @@
 ## 2. Roteiro de fala
 
 **Slide 1 — A rede e suas camadas**  
-“Na Parte 1, preparamos os dados para representar uma rede de abastecimento inspirada no campus da UFRB. O cenário tem nove vértices: o Ponto P, os Pavilhões 1, 2 e 3, Engenharia, o Hospital Veterinário, a Junção Central, o RU e a Reitoria. As oito arestas representam trechos direcionados de tubulação. O ramo principal segue do Ponto P para Engenharia, depois para o Pavilhão 2 e a Junção Central. A partir dela, há um caminho para o Pavilhão 1 e outro pelo Pavilhão 3 até a Reitoria. O segundo ramo sai da Junção Central para o Hospital Veterinário e segue até o RU.
+“Na Parte 1, preparamos os dados para representar uma rede de abastecimento inspirada no campus da UFRB. O cenário tem nove vértices: o Ponto P, os Pavilhões 1, 2 e 3, Engenharia, o Hospital Veterinário, a Junção Central, o RU e a Reitoria. As oito arestas representam trechos direcionados de tubulação. O ramo principal segue do Ponto P para o Pavilhão 2, depois para Engenharia e chega à Junção Central. A partir dela, há ramificações para a Reitoria, para o Pavilhão 1 que segue ao Pavilhão 3, e para o Hospital Veterinário que segue ao RU.
 
 Organizamos a modelagem em quatro camadas. A topologia física está nas classes `Vertice` e `Aresta`: os vértices têm tipo e coordenadas, e as arestas guardam origem, destino, comprimento e material. A camada de sensores registra os valores esperados de vazão e pressão. A série histórica fica em `Medicao`, com timestamp e valores medidos, e cada sensor mantém seu histórico. Por fim, o número de vazamentos anteriores é armazenado em cada aresta. A classe `ResultadoTrecho` reúne informações de risco para etapas posteriores.”
 
