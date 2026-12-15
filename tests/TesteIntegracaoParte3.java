@@ -58,14 +58,18 @@ public class TesteIntegracaoParte3 {
         conferir(scoresPropagados, "P", 0.0);
         conferir(scoresPropagados, "PAV2",
                 10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.50);
+        conferir(scoresPropagados, "JC",
+                10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.50);
         conferir(scoresPropagados, "ENG",
                 10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.25);
-        conferir(scoresPropagados, "JC", 0.0);
-        conferir(scoresPropagados, "HOSP", 0.0);
+        conferir(scoresPropagados, "REIT",
+                10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.25);
+        conferir(scoresPropagados, "PAV1",
+                10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.25);
+        conferir(scoresPropagados, "HOSP",
+                10.0 * (9.0 / 18.0 + 1.0 / 42.0) * 0.50);
         conferir(scoresPropagados, "RU", 5.0);
-        conferir(scoresPropagados, "PAV1", 0.0);
         conferir(scoresPropagados, "PAV3", 0.0);
-        conferir(scoresPropagados, "REIT", 0.0);
 
         AlgoritmosGrafo algoritmos = new AlgoritmosGrafo();
 
@@ -77,14 +81,13 @@ public class TesteIntegracaoParte3 {
 
         List<String> rotaReitoria =
                 algoritmos.calcularMenorCaminhoDijkstra(grafo, "P", "REIT");
-        List<String> rotaEsperada =
-                Arrays.asList("P", "PAV2", "ENG", "JC", "REIT");
+        List<String> rotaEsperada = Arrays.asList("P", "JC", "REIT");
         exigir(rotaReitoria.equals(rotaEsperada),
                 "A rota mais curta de P ate REIT esta incorreta: " + rotaReitoria);
 
         double comprimentoRota = somarComprimento(grafo, rotaReitoria);
-        exigir(Math.abs(comprimentoRota - 610.0) < 0.000001,
-                "A rota P -> REIT deveria ter 610 metros.");
+        exigir(Math.abs(comprimentoRota - 290.0) < 0.000001,
+                "A rota P -> REIT deveria ter 290 metros.");
 
         // A anomalia no destino HOSP deve priorizar o trecho de entrada T7,
         // sem atribuir seu score direto ao trecho seguinte T8.

@@ -1,7 +1,7 @@
 ## 1. Estrutura dos slides
 
 **Slide 1 — A rede e suas camadas**
-- Diagrama simples com os 9 vértices e os trechos direcionados: **P → PAV2 → ENG → JC**, ramificando para **REIT**, **PAV1 → PAV3** e **HOSP → RU**.
+- Diagrama simples com os 9 vértices e os trechos direcionados: **P → PAV2 → ENG**, **P → JC → REIT**, **JC → PAV1 → PAV3** e **P → HOSP → RU**.
 - Texto curto: “9 vértices · 8 trechos · 9 sensores”.
 - Quatro rótulos: **Topologia**, **Sensores**, **Medições**, **Histórico de vazamentos**.
 
@@ -17,12 +17,12 @@
 - Comparação visual em duas colunas:
   - **Normal:** P ≈ 18 L/s · Hospital ≈ 34 mca
   - **11:00:** P = 27 L/s · Hospital = 17 mca e 4 L/s
-  - Diagrama: **JC → T7 → HOSP**, com aumento de vazão como indício a montante e queda de pressão no Hospital.
+  - Diagrama: **P → T7 → HOSP**, com aumento de vazão como indício a montante e queda de pressão no Hospital.
 
 ## 2. Roteiro de fala
 
 **Slide 1 — A rede e suas camadas**  
-“Na Parte 1, preparamos os dados para representar uma rede de abastecimento inspirada no campus da UFRB. O cenário tem nove vértices: o Ponto P, os Pavilhões 1, 2 e 3, Engenharia, o Hospital Veterinário, a Junção Central, o RU e a Reitoria. As oito arestas representam trechos direcionados de tubulação. O ramo principal segue do Ponto P para o Pavilhão 2, depois para Engenharia e chega à Junção Central. A partir dela, há ramificações para a Reitoria, para o Pavilhão 1 que segue ao Pavilhão 3, e para o Hospital Veterinário que segue ao RU.
+“Na Parte 1, preparamos os dados para representar uma rede de abastecimento inspirada no campus da UFRB. O cenário tem nove vértices: o Ponto P, os Pavilhões 1, 2 e 3, Engenharia, o Hospital Veterinário, a Junção Central, o RU e a Reitoria. As oito arestas representam trechos direcionados de tubulação. De P partem três ramos: um passa pelo Pavilhão 2 até Engenharia; outro segue até a Junção Central, que se divide para a Reitoria e para os Pavilhões 1 e 3; e um terceiro vai ao Hospital Veterinário e segue até o RU.
 
 Organizamos a modelagem em quatro camadas. A topologia física está nas classes `Vertice` e `Aresta`: os vértices têm tipo e coordenadas, e as arestas guardam origem, destino, comprimento e material. A camada de sensores registra os valores esperados de vazão e pressão. A série histórica fica em `Medicao`, com timestamp e valores medidos, e cada sensor mantém seu histórico. Por fim, o número de vazamentos anteriores é armazenado em cada aresta. A classe `ResultadoTrecho` reúne informações de risco para etapas posteriores.”
 
@@ -33,7 +33,7 @@ Usamos `HashMap` para indexar vértices e sensores pelos seus IDs. Assim, ao car
 
 **Slide 3 — Simulação de vazamento em T7**
 
-“Os horários 10:00, 10:20 e 10:40 representam condições normais, com pequenas variações. Às 11:00, simulamos uma anomalia associada ao trecho T7, entre a Junção Central e o Hospital Veterinário. O sensor em P registra aumento de vazão de aproximadamente 18 para 27 litros por segundo, um indício a montante, mas essa leitura sozinha não localiza o problema. No sensor do Hospital, a pressão cai de cerca de 34 para 17 metros de coluna d’água e a vazão cai de 8 para 4 litros por segundo. Como o trecho T7 chega ao Hospital, essa leitura ajuda a associar a anomalia a esse segmento. Ainda assim, os valores são ilustrativos e não representam uma validação hidráulica real nem medições reais do campus.”
+“Os horários 10:00, 10:20 e 10:40 representam condições normais, com pequenas variações. Às 11:00, simulamos uma anomalia associada ao trecho T7, entre P e o Hospital Veterinário. O sensor em P registra aumento de vazão de aproximadamente 18 para 27 litros por segundo, um indício a montante, mas essa leitura sozinha não localiza o problema. No sensor do Hospital, a pressão cai de cerca de 34 para 17 metros de coluna d’água e a vazão cai de 8 para 4 litros por segundo. Como o trecho T7 chega ao Hospital, essa leitura ajuda a associar a anomalia a esse segmento. Ainda assim, os valores são ilustrativos e não representam uma validação hidráulica real nem medições reais do campus.”
 
 ## 3. Possíveis perguntas do professor
 

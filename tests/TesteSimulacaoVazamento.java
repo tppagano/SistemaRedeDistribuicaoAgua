@@ -62,8 +62,7 @@ public class TesteSimulacaoVazamento {
                         Arrays.asList("HOSP", "RU"))
                         && resultado.getRegiaoAfetada().size() == 2,
                 "A BFS iniciada em HOSP deveria alcancar HOSP e RU.");
-        exigir(resultado.getRotaInspecao().equals(
-                        Arrays.asList("P", "PAV2", "ENG", "JC", "HOSP")),
+        exigir(resultado.getRotaInspecao().equals(Arrays.asList("P", "HOSP")),
                 "A rota de inspecao entre P e HOSP deveria seguir a nova topologia.");
 
         System.out.printf("[OK] 11:00: %s em 1o lugar (risco %.4f/10).%n",

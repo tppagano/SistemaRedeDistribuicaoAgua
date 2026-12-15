@@ -47,7 +47,7 @@ O cadastro rejeita IDs duplicados, vertices inexistentes nas extremidades de uma
 
 ### Topologia atual do cenário UFRB
 
-Os CSVs representam o caminho `P -> PAV2 -> ENG -> JC`. A Junção Central divide a rede para `REIT` e para `PAV1 -> PAV3`; outro ramo segue `JC -> HOSP -> RU`. O trecho de entrada do Hospital Veterinário é `T7 (JC -> HOSP)`, onde está associado o vazamento simulado.
+Os CSVs representam três ramos que partem do Ponto P: `P -> PAV2 -> ENG`, `P -> JC` que se divide para `REIT` e `PAV1 -> PAV3`, e `P -> HOSP -> RU`. O trecho de entrada do Hospital Veterinário é `T7 (P -> HOSP)`, onde está associado o vazamento simulado.
 
 ### Exemplo de montagem
 
@@ -136,11 +136,12 @@ A Parte 2 identifica scores diretos aproximados de `5,2381` em P e `10,0` em HOS
 | Vertice | Score propagado | Origem da contribuicao |
 |---|---:|---|
 | PAV2 | 2,6190 | 50% de P |
-| ENG | 1,3095 | 25% de P, via PAV2 |
+| JC, HOSP | 2,6190 | 50% de P |
+| ENG, REIT, PAV1 | 1,3095 | 25% de P |
 | RU | 5,0000 | 50% de HOSP |
-| P, JC, PAV1, PAV3, HOSP, REIT | 0,0000 | Nenhuma contribuicao recebida |
+| P, PAV3 | 0,0000 | Nenhuma contribuicao recebida |
 
-P propaga pela cadeia do Pavilhao 2 a Engenharia. HOSP propaga seu proprio score ao RU. A BFS iniciada em HOSP alcanca `HOSP` e `RU`; Dijkstra encontra, por exemplo, `P -> PAV2 -> ENG -> JC -> REIT`.
+P propaga o score para os destinos a um e dois saltos dos seus ramos; HOSP recebe a contribuição de P, mas ela não atravessa esse vértice, pois ele também tem anomalia direta. HOSP propaga seu proprio score ao RU. A BFS iniciada em HOSP alcanca `HOSP` e `RU`; Dijkstra encontra o caminho `P -> JC -> REIT`.
 
 Na Parte 4, o risco de uma aresta usa o score direto e o score propagado no vertice de destino, alem do historico do trecho. Essa orientacao atribui a anomalia observada em HOSP ao trecho que chega a ele (`T7`), em vez de transferir o score direto do sensor de HOSP ao trecho de saida (`T8`).
 

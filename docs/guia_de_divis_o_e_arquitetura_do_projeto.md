@@ -121,7 +121,7 @@ Pacote `src/graph/` completo com Lista de Adjacência, BFS, Dijkstra e propagaç
    * Definir o `nivelAlerta`: `CRITICO` ($\ge 7.0$), `ATENCAO` ($\ge 4.0$ e $< 7.0$), `NORMAL` ($< 4.0$).
 3. **Gerar Justificativa Textual Automática:**
    * Montar uma frase explicativa clara para cada trecho. Exemplo:
-     > *"Trecho T7 (Junção Central -> Hospital Veterinário) | Risco: 4.8 [ATENÇÃO] — Anomalia detectada no sensor do destino e histórico de 1 vazamento anterior."*
+     > *"Trecho T7 (Ponto P -> Hospital Veterinário) | Risco: 4.8 [ATENÇÃO] — Anomalia detectada no sensor do destino e histórico de 1 vazamento anterior."*
 
 #### Entregável:
 Classe `AnalisadorTrechos.java` devolvendo o ranking ordenado dos trechos prioritários para inspeção técnica.
